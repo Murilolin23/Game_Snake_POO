@@ -1,13 +1,9 @@
 package entities;
 
-import Snake.Desenhavel;
-
-// Base das entidades do mapa. Posição em células da grade (não em pixels).
+/** Classe-base das entidades posicionadas no tabuleiro. */
 public abstract class Entity implements Desenhavel {
-
-    // volatile: a thread do jogo escreve e a thread de desenho (Swing) lê
-    protected volatile int x;
-    protected volatile int y;
+    protected int x;
+    protected int y;
 
     public Entity(int x, int y) {
         this.x = x;
@@ -22,13 +18,8 @@ public abstract class Entity implements Desenhavel {
         return y;
     }
 
-    public void setPosicao(int x, int y) {
+    public void setPosition(int x, int y) {
         this.x = x;
         this.y = y;
     }
-
-    public boolean estaEm(int cx, int cy) {
-        return x == cx && y == cy;
-    }
-
 }

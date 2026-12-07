@@ -1,76 +1,43 @@
 package game;
 
-public class GameThread implements Runnable {
+import interfaces.MainFramePanel;
 
+import javax.swing.SwingUtilities;
+import java.lang.reflect.InvocationTargetException;
+
+/** Thread responsável por atualizar o jogo em intervalos regulares. */
+public class GameThread extends Thread {
     private final Game game;
-    private final int delayMs;
+    private final MainFramePanel janela;
+    private volatile boolean executando = true;
 
-    private volatile boolean running;
-    private volatile Thread thread;
-
-    // Construtor
-    public GameThread(Game game, int delayMs) {
+    public GameThread(Game game, MainFramePanel janela) {
+        super("GameThread");
         this.game = game;
-        this.delayMs = delayMs;
+        this.janela = janela;
     }
 
-    // Inicia a thread do jogo
-    public synchronized void start() {
-
-        if (running && thread != null && thread.isAlive()) {
-            return;
-        }
-
-        running = true;
-
-        thread = new Thread(this, "Snake-GameLoop");
-
-        thread.start();
-    }
-
-    // Para a execução da thread
-    public synchronized void stop() {
-
-        running = false;
-
-        Thread atual = thread;
-
-        if (atual != null) {
-            atual.interrupt();
-        }
-    }
-
-    // Verifica se a thread está em execução
-    public boolean isRunning() {
-        return running;
-    }
-
-    // Método executado pela thread
     @Override
     public void run() {
-
-        Thread minhaThread = Thread.currentThread();
-
-        while (running && thread == minhaThread) {
-
-            long inicio = System.currentTimeMillis();
-
-            // Executa um ciclo do jogo
-            game.tick();
-
-            long decorrido = System.currentTimeMillis() - inicio;
-
+        while (executando) {
             try {
-
-                // Controla o intervalo entre os movimentos
-                Thread.sleep(Math.max(1, delayMs - decorrido));
-
+                SwingUtilities.invokeAndWait(() -> {
+                    game.atualizar();
+                    janela.atualizar(game.getEntidades(), game.getPontos(), game.isGameOver(), game.isPausado());
+                });
+                Thread.sleep(130);
             } catch (InterruptedException e) {
-
-                if (!running || thread != minhaThread) {
-                    break;
-                }
+                interrupt();
+                break;
+            } catch (InvocationTargetException e) {
+                e.getCause().printStackTrace();
+                break;
             }
         }
+    }
+
+    public void pararJogo() {
+        executando = false;
+        interrupt();
     }
 }

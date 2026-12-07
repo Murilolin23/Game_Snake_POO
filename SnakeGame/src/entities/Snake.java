@@ -1,134 +1,118 @@
 package entities;
 
-import java.awt.Point;
+import java.awt.Color;
+import java.awt.Graphics2D;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
-public class Snake {
-    private ArrayList<Point> corpo = new ArrayList<>();
-    private int colunas;
-    private int linhas;
-    private String direcao = "DIREITA";
-    private String proximaDirecao = "DIREITA";
-    private boolean vaiCrescer = false;
+/** Personagem controlado pelo jogador. */
+public class Snake extends Entity {
+    public enum Direction { UP, DOWN, LEFT, RIGHT }
 
-    public Snake() {
-        this(24, 24);
+    private final List<SnakeSegment> segments = new ArrayList<>();
+    private Direction direction = Direction.RIGHT;
+    private Direction nextDirection = Direction.RIGHT;
+
+    public Snake(int x, int y) {
+        this(x, y, 3);
     }
 
-    public Snake(int colunas, int linhas) {
-        this.colunas = colunas;
-        this.linhas = linhas;
-
-        int meioX = colunas / 2;
-        int meioY = linhas / 2;
-
-        corpo.add(new Point(meioX, meioY));
-        corpo.add(new Point(meioX - 1, meioY));
-        corpo.add(new Point(meioX - 2, meioY));
+    /** Construtor sobrecarregado: permite escolher o tamanho inicial da cobra. */
+    public Snake(int x, int y, int tamanhoInicial) {
+        super(x, y);
+        int quantidade = Math.max(1, tamanhoInicial);
+        for (int i = 1; i < quantidade; i++) {
+            segments.add(new SnakeSegment(x - i, y));
+        }
     }
 
-    public synchronized void mover() {
-        direcao = proximaDirecao;
+    public void setDirection(Direction novaDirecao) {
+        if (novaDirecao == null) return;
+        boolean sentidoOposto =
+                (direction == Direction.UP && novaDirecao == Direction.DOWN) ||
+                (direction == Direction.DOWN && novaDirecao == Direction.UP) ||
+                (direction == Direction.LEFT && novaDirecao == Direction.RIGHT) ||
+                (direction == Direction.RIGHT && novaDirecao == Direction.LEFT);
+        if (!sentidoOposto) nextDirection = novaDirecao;
+    }
 
-        Point cabeca = corpo.get(0);
-        int x = cabeca.x;
-        int y = cabeca.y;
+    public void move() {
+        direction = nextDirection;
 
-        if (direcao.equals("CIMA")) {
-            y = y - 1;
-        } else if (direcao.equals("BAIXO")) {
-            y = y + 1;
-        } else if (direcao.equals("ESQUERDA")) {
-            x = x - 1;
-        } else if (direcao.equals("DIREITA")) {
-            x = x + 1;
+        for (int i = segments.size() - 1; i > 0; i--) {
+            SnakeSegment anterior = segments.get(i - 1);
+            segments.get(i).setPosition(anterior.getX(), anterior.getY());
+        }
+        if (!segments.isEmpty()) {
+            segments.get(0).setPosition(x, y);
         }
 
-        if (x < 0) {
-            x = colunas - 1;
+        switch (direction) {
+            case UP:    y--; break;
+            case DOWN:  y++; break;
+            case LEFT:  x--; break;
+            case RIGHT: x++; break;
+            default: break;
         }
-        if (x >= colunas) {
-            x = 0;
+    }
+
+    public void grow() {
+        int tailX = x;
+        int tailY = y;
+        if (!segments.isEmpty()) {
+            SnakeSegment cauda = segments.get(segments.size() - 1);
+            tailX = cauda.getX();
+            tailY = cauda.getY();
         }
-        if (y < 0) {
-            y = linhas - 1;
+        segments.add(new SnakeSegment(tailX, tailY));
+    }
+
+    public boolean hitsSelf() {
+        for (SnakeSegment segment : segments) {
+            if (segment.getX() == x && segment.getY() == y) return true;
         }
-        if (y >= linhas) {
-            y = 0;
+        return false;
+    }
+
+    public List<SnakeSegment> getSegments() {
+        return Collections.unmodifiableList(segments);
+    }
+
+    @Override
+    public void desenhar(Graphics2D g, int tamanhoCelula) {
+        for (int i = segments.size() - 1; i >= 0; i--) {
+            segments.get(i).desenhar(g, tamanhoCelula);
         }
 
-        corpo.add(0, new Point(x, y));
+        int px = x * tamanhoCelula;
+        int py = y * tamanhoCelula;
+        int margem = 2;
+        g.setColor(new Color(25, 125, 65));
+        g.fillRoundRect(px + margem, py + margem,
+                tamanhoCelula - margem * 2, tamanhoCelula - margem * 2, 11, 11);
 
-        if (vaiCrescer) {
-            vaiCrescer = false;
+        // Olhos simples, posicionados conforme a direção da cabeça.
+        g.setColor(Color.WHITE);
+        int olho1X = px + tamanhoCelula / 2 - 6;
+        int olho2X = px + tamanhoCelula / 2 + 2;
+        int olhoY = py + tamanhoCelula / 2 - 4;
+        if (direction == Direction.UP || direction == Direction.DOWN) {
+            olho1X = px + tamanhoCelula / 2 - 5;
+            olho2X = px + tamanhoCelula / 2 + 1;
+            olhoY = direction == Direction.UP ? py + 5 : py + tamanhoCelula - 10;
         } else {
-            corpo.remove(corpo.size() - 1);
-        }
-    }
-
-    public void irParaCima() {
-        if (!direcao.equals("BAIXO")) {
-            proximaDirecao = "CIMA";
-        }
-    }
-
-    public void irParaBaixo() {
-        if (!direcao.equals("CIMA")) {
-            proximaDirecao = "BAIXO";
-        }
-    }
-
-    public void irParaEsquerda() {
-        if (!direcao.equals("DIREITA")) {
-            proximaDirecao = "ESQUERDA";
-        }
-    }
-
-    public void irParaDireita() {
-        if (!direcao.equals("ESQUERDA")) {
-            proximaDirecao = "DIREITA";
-        }
-    }
-
-    public void crescer() {
-        vaiCrescer = true;
-    }
-
-    public boolean colidiuComCorpo() {
-        Point cabeca = corpo.get(0);
-        for (int i = 1; i < corpo.size(); i++) {
-            Point parte = corpo.get(i);
-            if (parte.x == cabeca.x && parte.y == cabeca.y) {
-                return true;
+            olhoY = py + tamanhoCelula / 2 - 4;
+            if (direction == Direction.LEFT) {
+                olho1X = px + 5;
+                olho2X = px + 5;
+                olhoY = py + tamanhoCelula / 2 - 5;
+            } else {
+                olho1X = px + tamanhoCelula - 10;
+                olho2X = px + tamanhoCelula - 10;
             }
         }
-        return false;
-    }
-
-    public boolean ocupa(int x, int y) {
-        for (int i = 0; i < corpo.size(); i++) {
-            Point parte = corpo.get(i);
-            if (parte.x == x && parte.y == y) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public boolean ocupa(Point p) {
-        return ocupa(p.x, p.y);
-    }
-
-    public Point getCabeca() {
-        Point cabeca = corpo.get(0);
-        return new Point(cabeca.x, cabeca.y);
-    }
-
-    public synchronized ArrayList<Point> getCorpo() {
-        return new ArrayList<>(corpo);
-    }
-
-    public int getTamanho() {
-        return corpo.size();
+        g.fillOval(olho1X, olhoY, 4, 4);
+        g.fillOval(olho2X, olhoY + 7, 4, 4);
     }
 }

@@ -1,4 +1,6 @@
-package Snake;
+package interfaces;
+
+import entities.Desenhavel;
 
 import javax.swing.JPanel;
 import java.awt.Color;
@@ -9,54 +11,45 @@ import java.awt.RenderingHints;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Painel responsável por desenhar o tabuleiro e as entidades. */
 public class DrawPanel extends JPanel {
     public static final int CELULA = 30;
 
-    private static final Color GRAMA_1 = new Color(170, 215, 81);
-    private static final Color GRAMA_2 = new Color(162, 209, 73);
-
     private final int colunas;
     private final int linhas;
-    private volatile List<Desenhavel> entidades = new ArrayList<>();
+    private List<? extends Desenhavel> entidades = new ArrayList<>();
 
     public DrawPanel(int colunas, int linhas) {
         this.colunas = colunas;
         this.linhas = linhas;
         setPreferredSize(new Dimension(colunas * CELULA, linhas * CELULA));
-        setBackground(GRAMA_1);
+        setBackground(new Color(22, 27, 35));
         setFocusable(true);
     }
 
-    public DrawPanel() {
-        this(24, 24);
-    }
-
-    public void setEntidades(List<? extends Desenhavel> novas) {
-        this.entidades = new ArrayList<>(novas);
+    public void setEntidades(List<? extends Desenhavel> entidades) {
+        this.entidades = new ArrayList<>(entidades);
         repaint();
     }
 
     @Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
-        Graphics2D g2 = (Graphics2D) g;
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    protected void paintComponent(Graphics graphics) {
+        super.paintComponent(graphics);
+        Graphics2D g = (Graphics2D) graphics.create();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        desenharFundo(g2);
-
-        for (Desenhavel d : entidades) {
-            Graphics2D copia = (Graphics2D) g2.create();
-            d.desenhar(copia);
-            copia.dispose();
+        g.setColor(new Color(39, 47, 58));
+        for (int x = 0; x <= colunas; x++) {
+            g.drawLine(x * CELULA, 0, x * CELULA, linhas * CELULA);
         }
-    }
-
-    private void desenharFundo(Graphics2D g2) {
-        for (int y = 0; y < linhas; y++) {
-            for (int x = 0; x < colunas; x++) {
-                g2.setColor((x + y) % 2 == 0 ? GRAMA_1 : GRAMA_2);
-                g2.fillRect(x * CELULA, y * CELULA, CELULA, CELULA);
-            }
+        for (int y = 0; y <= linhas; y++) {
+            g.drawLine(0, y * CELULA, colunas * CELULA, y * CELULA);
         }
+
+        // Cada tipo concreto desenha a si próprio (polimorfismo).
+        for (Desenhavel entidade : entidades) {
+            entidade.desenhar(g, CELULA);
+        }
+        g.dispose();
     }
 }
