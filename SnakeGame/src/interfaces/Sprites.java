@@ -1,3 +1,4 @@
+package Snake;
 import javax.imageio.ImageIO;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -70,6 +71,10 @@ public final class Sprites {
     }
 
     public static void desenharMuro(Graphics2D g, int x, int y) {
+        desenharMuro(g, x, y, false);
+    }
+
+    public static void desenharMuro(Graphics2D g, int x, int y, boolean movel) {
         int px = x * CELULA;
         int py = y * CELULA;
         int c = CELULA;
@@ -91,6 +96,15 @@ public final class Sprites {
         g.drawLine(px + c / 2, py + 2 * c / 3, px + c / 2, py + c);
         g.setColor(new Color(90, 30, 20));
         g.drawRect(px, py, c - 1, c - 1);
+
+        if (movel) {
+            g.setColor(Color.WHITE);
+            g.fillOval(px + 6, py + 8, 7, 7);
+            g.fillOval(px + 17, py + 8, 7, 7);
+            g.setColor(Color.BLACK);
+            g.fillOval(px + 9, py + 10, 3, 3);
+            g.fillOval(px + 18, py + 10, 3, 3);
+        }
     }
 
     public static void desenharCobra(Graphics2D g2, List<Point> corpo) {
@@ -147,6 +161,7 @@ public final class Sprites {
             g2.fillOval(m.x - 4, m.y - 4, 8, 8);
         }
 
+
         g2.setColor(new Color(229, 57, 53));
         g2.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         int x1 = c.x + (int) (dx * CELULA * 0.45);
@@ -156,6 +171,7 @@ public final class Sprites {
         g2.drawLine(x1, y1, x2, y2);
         g2.drawLine(x2, y2, x2 + (int) (dx * 4 + px * 4), y2 + (int) (dy * 4 + py * 4));
         g2.drawLine(x2, y2, x2 + (int) (dx * 4 - px * 4), y2 + (int) (dy * 4 - py * 4));
+
 
         int r = (int) (CELULA * 0.52);
         g2.setColor(CONTORNO);
