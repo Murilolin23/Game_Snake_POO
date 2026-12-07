@@ -1,50 +1,44 @@
-import javax.swing.JFrame;
+package Snake;
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
-import java.awt.event.KeyListener;
-import java.util.List;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
 
-public class MainFramePanel extends JFrame {
-    private final DrawPanel drawPanel;
-    private final HUDPanel hud;
+public class HUDPanel extends JPanel {
+    private final JLabel pontos = new JLabel("Pontos: 0");
+    private final JLabel mensagem = new JLabel(" ", SwingConstants.RIGHT);
 
-    public MainFramePanel(int colunas, int linhas) {
-        super("Jogo da Cobrinha");
-        drawPanel = new DrawPanel(colunas, linhas);
-        hud = new HUDPanel(colunas * DrawPanel.CELULA);
-
+    public HUDPanel(int largura) {
         setLayout(new BorderLayout());
-        add(hud, BorderLayout.NORTH);
-        add(drawPanel, BorderLayout.CENTER);
-        pack();
-        setResizable(false);
-        setLocationRelativeTo(null);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setPreferredSize(new Dimension(largura, 40));
+        setBackground(new Color(30, 35, 43));
+        setBorder(BorderFactory.createEmptyBorder(0, 14, 0, 14));
+
+        Font fonte = new Font("SansSerif", Font.BOLD, 16);
+        pontos.setFont(fonte);
+        pontos.setForeground(Color.WHITE);
+        mensagem.setFont(fonte);
+        mensagem.setForeground(new Color(255, 213, 79));
+
+        add(pontos, BorderLayout.WEST);
+        add(mensagem, BorderLayout.EAST);
     }
 
-    public void setTeclado(KeyListener teclado) {
-        drawPanel.addKeyListener(teclado);
+    public void setPontos(int valor) {
+        SwingUtilities.invokeLater(() -> pontos.setText("Pontos: " + valor));
     }
 
-    public void atualizar(List<? extends Desenhavel> entidades, int pontos) {
-        drawPanel.setEntidades(entidades);
-        hud.setPontos(pontos);
+    public void setMensagem() {
+        setMensagem(null);
     }
 
-    public void mostrarMensagem(String texto) {
-        hud.setMensagem(texto);
-    }
-
-    public DrawPanel getDrawPanel() {
-        return drawPanel;
-    }
-
-    public HUDPanel getHud() {
-        return hud;
-    }
-
-    @Override
-    public void setVisible(boolean visivel) {
-        super.setVisible(visivel);
-        if (visivel) drawPanel.requestFocusInWindow(); 
+    public void setMensagem(String texto) {
+        String t = (texto == null || texto.isEmpty()) ? " " : texto;
+        SwingUtilities.invokeLater(() -> mensagem.setText(t));
     }
 }
