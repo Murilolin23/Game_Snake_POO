@@ -1,3 +1,5 @@
+package Snake;
+
 import javax.swing.JFrame;
 import java.awt.BorderLayout;
 import java.awt.event.KeyListener;
@@ -21,6 +23,10 @@ public class MainFramePanel extends JFrame {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
     }
 
+    public MainFramePanel() {
+        this(24, 24);
+    }
+
     public void setTeclado(KeyListener teclado) {
         drawPanel.addKeyListener(teclado);
     }
@@ -28,6 +34,10 @@ public class MainFramePanel extends JFrame {
     public void atualizar(List<? extends Desenhavel> entidades, int pontos) {
         drawPanel.setEntidades(entidades);
         hud.setPontos(pontos);
+    }
+
+    public void atualizar(List<? extends Desenhavel> entidades) {
+        drawPanel.setEntidades(entidades);
     }
 
     public void mostrarMensagem(String texto) {
@@ -45,6 +55,6 @@ public class MainFramePanel extends JFrame {
     @Override
     public void setVisible(boolean visivel) {
         super.setVisible(visivel);
-        if (visivel) drawPanel.requestFocusInWindow(); 
+        if (visivel) drawPanel.requestFocusInWindow();
     }
 }
