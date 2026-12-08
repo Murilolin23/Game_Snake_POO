@@ -1,44 +1,40 @@
-package Snake;
+package interfaces;
+
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.SwingConstants;
-import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Dimension;
 import java.awt.Font;
 
+/** Painel superior com pontuação e instruções. */
 public class HUDPanel extends JPanel {
-    private final JLabel pontos = new JLabel("Pontos: 0");
-    private final JLabel mensagem = new JLabel(" ", SwingConstants.RIGHT);
+    private final JLabel pontosLabel = new JLabel("Pontos: 0");
+    private final JLabel mensagemLabel = new JLabel("Setas/WASD: mover | P ou ESC: pausar | R: reiniciar");
 
     public HUDPanel(int largura) {
         setLayout(new BorderLayout());
-        setPreferredSize(new Dimension(largura, 40));
-        setBackground(new Color(30, 35, 43));
-        setBorder(BorderFactory.createEmptyBorder(0, 14, 0, 14));
+        setPreferredSize(new java.awt.Dimension(largura, 48));
+        setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
+        setBackground(new Color(31, 39, 50));
 
-        Font fonte = new Font("SansSerif", Font.BOLD, 16);
-        pontos.setFont(fonte);
-        pontos.setForeground(Color.WHITE);
-        mensagem.setFont(fonte);
-        mensagem.setForeground(new Color(255, 213, 79));
+        pontosLabel.setForeground(Color.WHITE);
+        pontosLabel.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
+        mensagemLabel.setForeground(new Color(210, 218, 228));
+        mensagemLabel.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
 
-        add(pontos, BorderLayout.WEST);
-        add(mensagem, BorderLayout.EAST);
+        add(pontosLabel, BorderLayout.WEST);
+        add(mensagemLabel, BorderLayout.CENTER);
     }
 
-    public void setPontos(int valor) {
-        SwingUtilities.invokeLater(() -> pontos.setText("Pontos: " + valor));
-    }
-
-    public void setMensagem() {
-        setMensagem(null);
-    }
-
-    public void setMensagem(String texto) {
-        String t = (texto == null || texto.isEmpty()) ? " " : texto;
-        SwingUtilities.invokeLater(() -> mensagem.setText(t));
+    public void atualizar(int pontos, boolean gameOver, boolean pausado) {
+        pontosLabel.setText("Pontos: " + pontos);
+        if (gameOver) {
+            mensagemLabel.setText("Fim de jogo! Pressione R para jogar novamente.");
+        } else if (pausado) {
+            mensagemLabel.setText("Jogo pausado | P ou ESC para voltar");
+        } else {
+            mensagemLabel.setText("Setas/WASD: mover | P ou ESC: pausar | R: reiniciar");
+        }
     }
 }
