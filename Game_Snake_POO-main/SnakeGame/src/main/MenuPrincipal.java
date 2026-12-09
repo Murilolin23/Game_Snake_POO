@@ -5,25 +5,27 @@ import game.Game;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.*;
 
-public class PauseMenu extends JDialog {
+public class MenuPrincipal extends JFrame {
 
-    public PauseMenu(JFrame janelaJogo, Game jogo) {
+    public MenuPrincipal() {
+        super("Snake Game");
 
-        super(janelaJogo, "Jogo Pausado", true);
-
-        setSize(380, 350);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(500, 430);
         setResizable(false);
-        setLocationRelativeTo(janelaJogo);
+        setLocationRelativeTo(null);
 
-        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        montarMenu();
+    }
+
+    private void montarMenu() {
 
         JPanel painel = new JPanel();
 
         painel.setBackground(new Color(30, 35, 43));
         painel.setBorder(
-                BorderFactory.createEmptyBorder(25, 30, 25, 30)
+                BorderFactory.createEmptyBorder(35, 40, 30, 40)
         );
 
         painel.setLayout(
@@ -33,72 +35,84 @@ public class PauseMenu extends JDialog {
         setContentPane(painel);
 
         // Titulo
-        JLabel titulo = new JLabel("JOGO PAUSADO");
+        JLabel titulo = new JLabel("SNAKE GAME");
 
         titulo.setFont(
-                new Font("SansSerif", Font.BOLD, 28)
+                new Font("SansSerif", Font.BOLD, 38)
         );
 
-        titulo.setForeground(new Color(255, 213, 79));
+        titulo.setForeground(new Color(139, 195, 74));
         titulo.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         painel.add(titulo);
 
-        painel.add(Box.createVerticalStrut(30));
+        painel.add(Box.createVerticalStrut(8));
 
-        // Botao continuar
-        JButton continuar = criarBotao(
-                "CONTINUAR",
+        // Subtitulo
+        JLabel subtitulo = new JLabel("Jogo da Cobrinha");
+
+        subtitulo.setFont(
+                new Font("SansSerif", Font.PLAIN, 16)
+        );
+
+        subtitulo.setForeground(Color.WHITE);
+        subtitulo.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        painel.add(subtitulo);
+
+        painel.add(Box.createVerticalStrut(40));
+
+        // Botao jogar
+        JButton jogar = criarBotao(
+                "JOGAR",
                 new Color(76, 175, 80)
         );
 
-        continuar.addActionListener(e -> {
-            dispose();
-            jogo.continuar();
-        });
+        jogar.addActionListener(e -> iniciarJogo());
 
-        painel.add(continuar);
+        painel.add(jogar);
 
         painel.add(Box.createVerticalStrut(15));
 
-        // Botao reiniciar
-        JButton reiniciar = criarBotao(
-                "REINICIAR",
+        // Botao instrucoes
+        JButton instrucoes = criarBotao(
+                "COMO JOGAR",
                 new Color(55, 110, 160)
         );
 
-        reiniciar.addActionListener(e -> {
-            dispose();
-            jogo.reiniciar();
-        });
+        instrucoes.addActionListener(
+                e -> mostrarInstrucoes()
+        );
 
-        painel.add(reiniciar);
+        painel.add(instrucoes);
 
         painel.add(Box.createVerticalStrut(15));
 
-        // Botao voltar ao menu principal
-        JButton menu = criarBotao(
-                "MENU PRINCIPAL",
+        // Botao sair
+        JButton sair = criarBotao(
+                "SAIR",
                 new Color(190, 60, 60)
         );
 
-        menu.addActionListener(e -> {
-            dispose();
-            jogo.voltarMenuPrincipal();
-        });
+        sair.addActionListener(e -> System.exit(0));
 
-        painel.add(menu);
+        painel.add(sair);
 
-        // Fechar pelo X continua a partida
-        addWindowListener(new WindowAdapter() {
+        painel.add(Box.createVerticalStrut(30));
 
-            @Override
-            public void windowClosing(WindowEvent e) {
+        // Rodape
+        JLabel rodape = new JLabel(
+                "Use as setas ou WASD para movimentar"
+        );
 
-                dispose();
-                jogo.continuar();
-            }
-        });
+        rodape.setFont(
+                new Font("SansSerif", Font.PLAIN, 12)
+        );
+
+        rodape.setForeground(Color.LIGHT_GRAY);
+        rodape.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        painel.add(rodape);
     }
 
     // Criacao dos botoes
@@ -107,7 +121,7 @@ public class PauseMenu extends JDialog {
         JButton botao = new JButton(texto);
 
         botao.setFont(
-                new Font("SansSerif", Font.BOLD, 15)
+                new Font("SansSerif", Font.BOLD, 16)
         );
 
         botao.setForeground(Color.WHITE);
@@ -120,11 +134,39 @@ public class PauseMenu extends JDialog {
                 new Cursor(Cursor.HAND_CURSOR)
         );
 
-        botao.setPreferredSize(new Dimension(260, 45));
-        botao.setMaximumSize(new Dimension(260, 45));
+        botao.setPreferredSize(new Dimension(260, 48));
+        botao.setMaximumSize(new Dimension(260, 48));
 
         botao.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         return botao;
+    }
+
+    // Inicia o jogo
+    private void iniciarJogo() {
+
+        dispose();
+
+        Game jogo = new Game();
+
+        jogo.iniciar();
+    }
+
+    // Mostra as instrucoes
+    private void mostrarInstrucoes() {
+
+        JOptionPane.showMessageDialog(
+                this,
+
+                "Movimente a cobra usando as setas ou WASD.\n\n" +
+                        "Coma os ratos para ganhar 10 pontos.\n\n" +
+                        "Evite colidir com o proprio corpo e com os muros.\n\n" +
+                        "Apos perder, pressione R para reiniciar.\n\n" +
+                        "Pressione P ou ESC para pausar.",
+
+                "Como jogar",
+
+                JOptionPane.INFORMATION_MESSAGE
+        );
     }
 }
