@@ -11,6 +11,15 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.Point;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.QuadCurve2D;
+import java.util.ArrayList;
+import java.util.List;
+
 public final class Sprites {
     private Sprites() {
     }
@@ -21,48 +30,30 @@ public final class Sprites {
     private static final Color COR_RABO = new Color(100, 181, 246);
     private static final Color CONTORNO = new Color(13, 71, 161);
 
-    private static final BufferedImage IMG_RATO = carregar("rato.png");
-    private static final BufferedImage IMG_MURO = carregar("muro.png");
-    private static final BufferedImage IMG_CABECA = carregar("cabeca.png");
-    private static final BufferedImage IMG_CORPO = carregar("corpo.png");
-
-    private static BufferedImage carregar(String nome) {
-        try {
-            File arquivo = new File(nome);
-            return arquivo.exists() ? ImageIO.read(arquivo) : null;
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
+    // Ratinho
     public static void desenharRato(Graphics2D g, int x, int y) {
         int x0 = x * CELULA;
         int y0 = y * CELULA;
-
-        if (IMG_RATO != null) {
-            g.drawImage(IMG_RATO, x0, y0, CELULA, CELULA, null);
-            return;
-        }
 
         AffineTransform original = g.getTransform();
         g.translate(x0, y0);
         double escala = CELULA / 25.0;
         g.scale(escala, escala);
 
-
+        // rabinho
         g.setColor(new Color(244, 143, 177));
         g.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.draw(new QuadCurve2D.Float(5, 17, -3, 23, 1, 11));
-
+        // corpo
         g.setColor(new Color(150, 150, 165));
         g.fillOval(4, 10, 15, 11);
-
+        // cabeça
         g.fillOval(13, 10, 10, 10);
-
+        // orelha
         g.fillOval(12, 6, 8, 8);
         g.setColor(new Color(244, 143, 177));
         g.fillOval(14, 8, 4, 4);
-
+        // nariz e olho
         g.fillOval(21, 14, 3, 3);
         g.setColor(Color.BLACK);
         g.fillOval(18, 13, 2, 2);
@@ -70,19 +61,18 @@ public final class Sprites {
         g.setTransform(original);
     }
 
+    // Muro
+    
+    //Muro parado
     public static void desenharMuro(Graphics2D g, int x, int y) {
         desenharMuro(g, x, y, false);
     }
 
+    // Se o muro for móvel, ganha olhinhos bravos (sobrecarga)
     public static void desenharMuro(Graphics2D g, int x, int y, boolean movel) {
         int px = x * CELULA;
         int py = y * CELULA;
         int c = CELULA;
-
-        if (IMG_MURO != null) {
-            g.drawImage(IMG_MURO, px, py, c, c, null);
-            return;
-        }
 
         g.setColor(new Color(150, 60, 45));
         g.fillRect(px, py, c, c);
@@ -107,17 +97,19 @@ public final class Sprites {
         }
     }
 
+    // Cobra
     public static void desenharCobra(Graphics2D g2, List<Point> corpo) {
         List<Point> cobra = new ArrayList<>(corpo);
         int n = cobra.size();
         if (n == 0) return;
 
+        // Direção da cabeça
         Point cab = cobra.get(0);
         int dx = 1, dy = 0;
         if (n > 1) {
             dx = Integer.signum(cab.x - cobra.get(1).x);
             dy = Integer.signum(cab.y - cobra.get(1).y);
-            if (Math.abs(cab.x - cobra.get(1).x) > 1) dx = -dx;
+            if (Math.abs(cab.x - cobra.get(1).x) > 1) dx = -dx; // vai atravessar a parede
             if (Math.abs(cab.y - cobra.get(1).y) > 1) dy = -dy;
             if (dx == 0 && dy == 0) dx = 1;
         }
@@ -125,20 +117,9 @@ public final class Sprites {
         double py = dx;
         Point c = centro(cab);
 
-        if (IMG_CABECA != null && IMG_CORPO != null) {
-            for (int i = n - 1; i > 0; i--) {
-                Point p = cobra.get(i);
-                g2.drawImage(IMG_CORPO, p.x * CELULA, p.y * CELULA, CELULA, CELULA, null);
-            }
-            AffineTransform original = g2.getTransform();
-            g2.rotate(Math.atan2(dy, dx), c.x, c.y);
-            g2.drawImage(IMG_CABECA, c.x - CELULA / 2, c.y - CELULA / 2, CELULA, CELULA, null);
-            g2.setTransform(original);
-            return;
-        }
-
         float base = CELULA * 0.78f;
 
+        // Corpo da cobra
         for (int passo = 0; passo < 2; passo++) {
             for (int i = n - 1; i > 0; i--) {
                 Point a = cobra.get(i);
@@ -155,13 +136,14 @@ public final class Sprites {
             }
         }
 
+        // Manchinhas no corpo da cobra
         g2.setColor(new Color(187, 222, 251, 150));
         for (int i = 1; i < n; i += 2) {
             Point m = centro(cobra.get(i));
             g2.fillOval(m.x - 4, m.y - 4, 8, 8);
         }
 
-
+        // Língua
         g2.setColor(new Color(229, 57, 53));
         g2.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         int x1 = c.x + (int) (dx * CELULA * 0.45);
@@ -172,13 +154,14 @@ public final class Sprites {
         g2.drawLine(x2, y2, x2 + (int) (dx * 4 + px * 4), y2 + (int) (dy * 4 + py * 4));
         g2.drawLine(x2, y2, x2 + (int) (dx * 4 - px * 4), y2 + (int) (dy * 4 - py * 4));
 
-
+        // Cabeça
         int r = (int) (CELULA * 0.52);
         g2.setColor(CONTORNO);
         g2.fillOval(c.x - r - 2, c.y - r - 2, 2 * r + 4, 2 * r + 4);
         g2.setColor(COR_CABECA);
         g2.fillOval(c.x - r, c.y - r, 2 * r, 2 * r);
 
+        // Olhos
         for (int lado = -1; lado <= 1; lado += 2) {
             int ex = c.x + (int) (dx * CELULA * 0.12 + px * lado * CELULA * 0.22);
             int ey = c.y + (int) (dy * CELULA * 0.12 + py * lado * CELULA * 0.22);
