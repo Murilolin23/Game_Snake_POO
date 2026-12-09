@@ -12,8 +12,7 @@ import java.util.function.BiPredicate;
 
 import interfaces.Sprites;
 
-// O "ouro" do jogo (no lugar da maçã): foge pelo mapa em passos aleatórios.
-// Quando a cobra o come, ele reaparece em outra célula livre.
+
 public class Rato extends Entity implements Movable {
 
     private static final int[][] DIRECOES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
