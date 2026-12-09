@@ -1,3 +1,4 @@
+
 package game;
 
 import interfaces.Desenhavel;
@@ -5,6 +6,9 @@ import interfaces.MainFramePanel;
 import interfaces.Sprites;
 import entities.Rato;
 import entities.Snake;
+
+import main.MenuPrincipal;
+import main.PauseMenu;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,12 +21,16 @@ public class Game {
     public static final int LINHAS = 24;
 
     private static final int INTERVALO_MS = 140;
+
     // O rato anda a cada N ticks
     private static final int INTERVALO_RATO = 2;
 
     private final MainFramePanel janela;
+
     private final CollisionManager collisions = new CollisionManager();
+
     private final MuroManager muros = new MuroManager(COLUNAS, LINHAS);
+
     private final GameThread gameThread;
 
     private Snake snake;
@@ -30,10 +38,13 @@ public class Game {
 
     private int pontos;
     private int ticks;
+
     private volatile boolean gameOver;
+    private volatile boolean pausado;
 
     // Construtor
     public Game() {
+
         janela = new MainFramePanel(COLUNAS, LINHAS);
 
         janela.setTeclado(new input.GameKeyHandler(this));
@@ -41,11 +52,13 @@ public class Game {
         gameThread = new GameThread(this, INTERVALO_MS);
 
         reiniciarEstado();
+
         renderizar();
     }
 
     // Inicia o jogo
     public void iniciar() {
+
         janela.setVisible(true);
 
         janela.getDrawPanel().requestFocusInWindow();
@@ -56,7 +69,7 @@ public class Game {
     // Executa um ciclo do jogo
     public synchronized void tick() {
 
-        if (gameOver) {
+        if (gameOver || pausado) {
             return;
         }
 
@@ -73,9 +86,9 @@ public class Game {
             renderizar();
 
             SwingUtilities.invokeLater(() ->
-                janela.mostrarMensagem(
-                    "GAME OVER - pressione R para reiniciar"
-                )
+                    janela.mostrarMensagem(
+                            "GAME OVER - pressione R para reiniciar"
+                    )
             );
 
             return;
@@ -98,9 +111,9 @@ public class Game {
                 renderizar();
 
                 SwingUtilities.invokeLater(() ->
-                    janela.mostrarMensagem(
-                        "VOCÊ VENCEU! - pressione R"
-                    )
+                        janela.mostrarMensagem(
+                                "VOCÊ VENCEU! - pressione R"
+                        )
                 );
 
                 return;
@@ -123,29 +136,79 @@ public class Game {
         renderizar();
     }
 
-    // Altera a direção da cobra ("CIMA", "BAIXO", "ESQUERDA" ou "DIREITA")
+    // Altera a direção da cobra
     public synchronized void mudarDirecao(String direcao) {
 
-        if (gameOver) {
+        if (gameOver || pausado) {
             return;
         }
 
         switch (direcao) {
+
             case "CIMA":
                 snake.irParaCima();
                 break;
+
             case "BAIXO":
                 snake.irParaBaixo();
                 break;
+
             case "ESQUERDA":
                 snake.irParaEsquerda();
                 break;
+
             case "DIREITA":
                 snake.irParaDireita();
                 break;
+
             default:
                 break;
         }
+    }
+
+    // Pausa o jogo
+    public synchronized void pausar() {
+
+        if (gameOver || pausado) {
+            return;
+        }
+
+        pausado = true;
+
+        // Interrompe a thread da partida
+        gameThread.stop();
+
+        // Abre o menu de pausa
+        SwingUtilities.invokeLater(() ->
+                new PauseMenu(janela, this).setVisible(true)
+        );
+    }
+
+    // Continua a partida
+    public synchronized void continuar() {
+
+        if (!pausado || gameOver) {
+            return;
+        }
+
+        pausado = false;
+
+        // Inicia novamente a thread
+        gameThread.start();
+
+        janela.getDrawPanel().requestFocusInWindow();
+    }
+
+    // Volta ao menu principal
+    public synchronized void voltarMenuPrincipal() {
+
+        gameThread.stop();
+
+        janela.dispose();
+
+        SwingUtilities.invokeLater(() ->
+                new MenuPrincipal().setVisible(true)
+        );
     }
 
     // Reinicia o jogo
@@ -158,7 +221,7 @@ public class Game {
         renderizar();
 
         SwingUtilities.invokeLater(() ->
-            janela.mostrarMensagem("")
+                janela.mostrarMensagem("")
         );
 
         gameThread.start();
@@ -175,11 +238,11 @@ public class Game {
 
         rato = new Rato(COLUNAS, LINHAS, snake);
 
-        // O rato só pode andar/aparecer em células dentro do mapa, sem cobra e sem muro
+        // O rato só pode aparecer em células livres
         rato.setCelulaLivre((x, y) ->
-            x >= 0 && y >= 0 && x < COLUNAS && y < LINHAS
-                && !snake.ocupa(x, y)
-                && !muros.colide(x, y)
+                x >= 0 && y >= 0 && x < COLUNAS && y < LINHAS
+                        && !snake.ocupa(x, y)
+                        && !muros.colide(x, y)
         );
 
         rato.reposicionar();
@@ -189,6 +252,8 @@ public class Game {
         ticks = 0;
 
         gameOver = false;
+
+        pausado = false;
     }
 
     // Atualiza os elementos gráficos
@@ -197,16 +262,18 @@ public class Game {
         List<Desenhavel> entidades = new ArrayList<>();
 
         entidades.addAll(muros.getMuros());
+
         entidades.add(rato);
 
-        // A cobra é desenhada pelo Sprites a partir do corpo dela
+        // A cobra é desenhada pelo Sprites
         final List<java.awt.Point> corpo = snake.getCorpo();
+
         entidades.add(g -> Sprites.desenharCobra(g, corpo));
 
         int pontosAtuais = pontos;
 
         SwingUtilities.invokeLater(() ->
-            janela.atualizar(entidades, pontosAtuais)
+                janela.atualizar(entidades, pontosAtuais)
         );
     }
 
